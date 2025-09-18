@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SF Pickleball Courts - Real-Time Availability</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo">
+                    <i class="fas fa-table-tennis-paddle-ball"></i>
+                    SF Pickleball Courts
+                </h1>
+                <div class="header-info">
+                    <div class="last-updated">
+                        Last updated: <span id="lastUpdated">Loading...</span>
+                    </div>
+                    <button class="refresh-btn" onclick="refreshData()">
+                        <i class="fas fa-refresh"></i>
+                        Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <section class="filters">
+                <div class="filter-group search-group">
+                    <label for="searchFilter">Search:</label>
+                    <div class="search-container">
+                        <input type="text" id="searchFilter" placeholder="Search courts by name or address..." oninput="filterCourts()">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label for="districtFilter">District:</label>
+                    <select id="districtFilter" onchange="filterCourts()">
+                        <option value="">All Districts</option>
+                        <option value="Richmond">Richmond</option>
+                        <option value="Sunset">Sunset</option>
+                        <option value="Mission">Mission</option>
+                        <option value="SOMA">SOMA</option>
+                        <option value="Pacific Heights">Pacific Heights</option>
+                        <option value="Castro">Castro</option>
+                        <option value="Marina">Marina</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="availabilityFilter">Availability:</label>
+                    <select id="availabilityFilter" onchange="filterCourts()">
+                        <option value="">All Courts</option>
+                        <option value="available">Available Now</option>
+                        <option value="busy">Currently Busy</option>
+                        <option value="reservable">Reservable Today</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="courtTypeFilter">Court Type:</label>
+                    <select id="courtTypeFilter" onchange="filterCourts()">
+                        <option value="">All Types</option>
+                        <option value="dedicated">Dedicated Pickleball</option>
+                        <option value="shared">Shared Tennis/Pickleball</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="favoritesFilter">Show:</label>
+                    <select id="favoritesFilter" onchange="filterCourts()">
+                        <option value="">All Courts</option>
+                        <option value="favorites">My Favorites Only</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="legend">
+                <h3>Court Status Legend</h3>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="status-dot available"></span>
+                        <span>Available</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="status-dot busy"></span>
+                        <span>Currently Busy</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="status-dot reserved"></span>
+                        <span>Reserved</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="status-dot maintenance"></span>
+                        <span>Maintenance</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="courts-grid" id="courtsGrid">
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    Loading court data...
+                </div>
+            </section>
+
+            <section class="info-panel">
+                <div class="info-card">
+                    <h3><i class="fas fa-info-circle"></i> How to Reserve Courts</h3>
+                    <p>Most courts can be reserved through the <strong>SF Recreation & Parks Spotery system</strong>. Visit <a href="#" target="_blank">sfrecpark.org</a> to make reservations up to 7 days in advance.</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-clock"></i> Open Play Hours</h3>
+                    <p>Many courts offer open play (first-come, first-served) during specific hours. Check individual court details for open play schedules.</p>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-dollar-sign"></i> Court Fees</h3>
+                    <p>Court fees vary by location. Most outdoor courts are free during open play hours, while reservations may have a small fee.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 SF Pickleball Courts. Data provided by SF Recreation & Parks Department.</p>
+            <p>This is an unofficial website. For official information, visit <a href="https://sfrecpark.org" target="_blank">sfrecpark.org</a></p>
+        </div>
+    </footer>
+
+    <!-- Court Details Modal -->
+    <div class="modal" id="courtModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalCourtName"></h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="modal-info">
+                    <div class="modal-section">
+                        <h3><i class="fas fa-info-circle"></i> Court Information</h3>
+                        <div id="modalCourtInfo"></div>
+                    </div>
+                    <div class="modal-section">
+                        <h3><i class="fas fa-clock"></i> Schedule & Availability</h3>
+                        <div id="modalSchedule"></div>
+                    </div>
+                    <div class="modal-section">
+                        <h3><i class="fas fa-tools"></i> Amenities</h3>
+                        <div id="modalAmenities"></div>
+                    </div>
+                    <div class="modal-section">
+                        <h3><i class="fas fa-directions"></i> Getting There</h3>
+                        <div id="modalDirections"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="https://sfrecpark.org/1591/Reservable-Pickleball-Courts" target="_blank" class="reserve-btn" id="modalReserveBtn">Reserve Court</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
